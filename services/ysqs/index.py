@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from services.ysqs.internal.queues import create_queue as create_queue_internal
 
 # Create the FastAPI app
 app = FastAPI(
@@ -7,8 +8,8 @@ app = FastAPI(
     description="YWS Simple Queue Service (ysqs) – minimal skeleton",
 )
 
-@app.get("/health")
-async def health():
+@app.get("/checkhealth")
+async def checkhealth():
     """
     Basic healthcheck endpoint.
 
@@ -18,3 +19,9 @@ async def health():
     - Config sanity
     """
     return {"status": "ok", "service": "ysqs"}
+
+
+@app.post("/queues/{name}")
+async def create_queue(name: str):
+    q = create_queue_internal(name)
+    return {"queue": name, "status": "created"}
